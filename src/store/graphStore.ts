@@ -1,7 +1,7 @@
 /* File: src/store/graphStore.ts */
 import { create } from 'zustand';
 import { AbstractNode } from '../core/Node';
-import type { LogEntry } from '../core/types'; // Fixed: Type-only import
+import type { LogEntry } from '../core/types';
 import { v4 as uuidv4 } from 'uuid';
 
 interface GraphState {
@@ -14,6 +14,8 @@ interface GraphState {
   // Actions
   addNode: (node: AbstractNode) => void;
   updateNodePos: (id: string, pos: {x: number, y: number}) => void;
+  updatePan: (pan: { x: number, y: number }) => void;
+  updateZoom: (zoom: number) => void;
   
   // Console Actions
   addLog: (level: LogEntry['level'], message: string, source?: string) => void;
@@ -29,21 +31,19 @@ export const useGraphStore = create<GraphState>((set) => ({
   
   addNode: (node) => set((state) => ({ nodes: [...state.nodes, node] })),
   
-  updateNodePos: (id, pos) => set((state) => {
-    // We map to a new array to trigger reactivity, but we avoid spreading the class instance
-    // to preserve its prototype and methods.
-    const newNodes = state.nodes.map(n => {
+  updateNodePos: (id, pos) => set((state) => ({
+    nodes: state.nodes.map(n => {
       if (n.id === id) {
-        // Direct mutation of the instance property is safe here as long as
-        // we return a new array reference for the store.
-        n.position = pos; 
+        n.position = pos;
         return n;
       }
       return n;
-    });
-    
-    return { nodes: newNodes };
-  }),
+    })
+  })),
+  
+  updatePan: (newPan) => set({ pan: newPan }),
+  
+  updateZoom: (newScale) => set({ scale: newScale }),
 
   addLog: (level, message, source) => set((state) => ({
     logs: [
