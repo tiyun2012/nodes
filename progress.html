@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Flow Studio - Progress Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #334155;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.2rem;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 1100px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #e2e8f0;
+        }
+        
+        .card-title i {
+            color: var(--primary);
+        }
+        
+        .overview-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #f8fafc;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: #334155;
+            border-radius: 6px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+            border-radius: 6px;
+            transition: width 1s ease;
+        }
+        
+        .phase-progress {
+            margin-bottom: 20px;
+        }
+        
+        .phase-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        }
+        
+        .phase-item:last-child {
+            border-bottom: none;
+        }
+        
+        .phase-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .phase-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+        
+        .status-pending {
+            background: rgba(100, 116, 139, 0.2);
+            color: #94a3b8;
+        }
+        
+        .status-completed {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: #cbd5e1;
+            border: 1px solid #475569;
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .phases-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .phase-card {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .phase-header {
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.7);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .phase-header:hover {
+            background: rgba(15, 23, 42, 0.9);
+        }
+        
+        .phase-header h3 {
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .phase-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .phase-1 .phase-icon { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+        .phase-2 .phase-icon { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .phase-3 .phase-icon { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .phase-4 .phase-icon { background: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
+        .phase-5 .phase-icon { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        
+        .phase-stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .phase-stats span {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        
+        .phase-stats strong {
+            color: #f8fafc;
+            font-size: 1.1rem;
+        }
+        
+        .steps-container {
+            padding: 20px;
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .phase-card.expanded .steps-container {
+            display: grid;
+        }
+        
+        .step-card {
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid #475569;
+            transition: all 0.3s;
+        }
+        
+        .step-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .step-card.completed {
+            border-left-color: var(--success);
+        }
+        
+        .step-card.active {
+            border-left-color: var(--warning);
+            animation: pulse 2s infinite;
+        }
+        
+        .step-card.pending {
+            border-left-color: var(--gray);
+        }
+        
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .step-id {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .step-status {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        
+        .status-completed { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .status-active { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .status-pending { background: rgba(100, 116, 139, 0.2); color: #94a3b8; }
+        
+        .step-title {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: #f1f5f9;
+        }
+        
+        .step-desc {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+        
+        .toggle-icon {
+            transition: transform 0.3s;
+        }
+        
+        .phase-card.expanded .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #334155;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-wrap: wrap;
+            }
+            
+            .btn {
+                flex: 1;
+                min-width: 120px;
+                justify-content: center;
+            }
+            
+            .steps-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .phase-stats {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-project-diagram"></i> Gemini Flow Studio</h1>
+            <p class="subtitle">Visual Programming Environment with AI Integration</p>
+        </header>
+        
+        <div class="dashboard-grid">
+            <!-- Overall Progress Card -->
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <h2>Overall Progress</h2>
+                </div>
+                
+                <div class="overview-stats">
+                    <div class="stat">
+                        <div class="stat-value" id="completed-count">8</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="active-count">1</div>
+                        <div class="stat-label">Active</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="pending-count">191</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="overall-progress" style="width: 4%"></div>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                    <span id="progress-text">4% Complete</span>
+                    <span>200 Total Steps</span>
+                </div>
+            </div>
+            
+            <!-- Current Phase Card -->
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-layer-group"></i>
+                    <h2>Current Phase</h2>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: #3b82f6; margin-bottom: 5px;">Phase 1: Foundation</h3>
+                    <p style="color: #94a3b8; font-size: 0.95rem;">Canvas, Node Rendering & Basic State Management</p>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 26.7%"></div>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; margin-top: 10px; margin-bottom: 20px;">
+                    <span>8/30 Steps</span>
+                    <span>26.7%</span>
+                </div>
+                
+                <div style="background: rgba(59, 130, 246, 0.1); padding: 12px; border-radius: 8px;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                        <i class="fas fa-running" style="color: #f59e0b;"></i>
+                        <strong>Currently Active:</strong>
+                    </div>
+                    <p style="font-size: 0.95rem; color: #cbd5e1;" id="current-task">Step 4: Define NodeInterface class</p>
+                </div>
+            </div>
+            
+            <!-- Phase Progress Card -->
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-chart-line"></i>
+                    <h2>Phase Progress</h2>
+                </div>
+                
+                <div class="phase-progress">
+                    <div class="phase-item">
+                        <div class="phase-name">
+                            <span class="phase-status status-active">Active</span>
+                            <span>Phase 1: Foundation</span>
+                        </div>
+                        <span>8/30</span>
+                    </div>
+                    
+                    <div class="phase-item">
+                        <div class="phase-name">
+                            <span class="phase-status status-pending">Pending</span>
+                            <span>Phase 2: The Engine</span>
+                        </div>
+                        <span>0/30</span>
+                    </div>
+                    
+                    <div class="phase-item">
+                        <div class="phase-name">
+                            <span class="phase-status status-pending">Pending</span>
+                            <span>Phase 3: Standard Library</span>
+                        </div>
+                        <span>0/40</span>
+                    </div>
+                    
+                    <div class="phase-item">
+                        <div class="phase-name">
+                            <span class="phase-status status-pending">Pending</span>
+                            <span>Phase 4: AI Integration</span>
+                        </div>
+                        <span>0/40</span>
+                    </div>
+                    
+                    <div class="phase-item">
+                        <div class="phase-name">
+                            <span class="phase-status status-pending">Pending</span>
+                            <span>Phase 5: Polish & UI</span>
+                        </div>
+                        <span>0/60</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" onclick="filterSteps('all')">
+                <i class="fas fa-list"></i> Show All Steps
+            </button>
+            <button class="btn btn-outline" onclick="filterSteps('active')">
+                <i class="fas fa-running"></i> Active Only
+            </button>
+            <button class="btn btn-outline" onclick="filterSteps('completed')">
+                <i class="fas fa-check-circle"></i> Completed Only
+            </button>
+            <button class="btn btn-outline" onclick="exportProgress()">
+                <i class="fas fa-download"></i> Export Progress
+            </button>
+        </div>
+        
+        <!-- Phases Container -->
+        <div class="phases-container">
+            <!-- Phase 1 -->
+            <div class="phase-card phase-1 expanded">
+                <div class="phase-header" onclick="togglePhase(1)">
+                    <h3>
+                        <span class="phase-icon">1</span>
+                        Phase 1: Foundation
+                    </h3>
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div class="phase-stats">
+                            <span><strong>8</strong>/30</span>
+                            <span>26.7%</span>
+                        </div>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="steps-container">
+                    <!-- Steps will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Phase 2 -->
+            <div class="phase-card phase-2">
+                <div class="phase-header" onclick="togglePhase(2)">
+                    <h3>
+                        <span class="phase-icon">2</span>
+                        Phase 2: The Engine
+                    </h3>
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div class="phase-stats">
+                            <span><strong>0</strong>/30</span>
+                            <span>0%</span>
+                        </div>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="steps-container">
+                    <!-- Steps will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Phase 3 -->
+            <div class="phase-card phase-3">
+                <div class="phase-header" onclick="togglePhase(3)">
+                    <h3>
+                        <span class="phase-icon">3</span>
+                        Phase 3: Standard Library
+                    </h3>
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div class="phase-stats">
+                            <span><strong>0</strong>/40</span>
+                            <span>0%</span>
+                        </div>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="steps-container">
+                    <!-- Steps will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Phase 4 -->
+            <div class="phase-card phase-4">
+                <div class="phase-header" onclick="togglePhase(4)">
+                    <h3>
+                        <span class="phase-icon">4</span>
+                        Phase 4: Gemini AI Integration
+                    </h3>
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div class="phase-stats">
+                            <span><strong>0</strong>/40</span>
+                            <span>0%</span>
+                        </div>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="steps-container">
+                    <!-- Steps will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Phase 5 -->
+            <div class="phase-card phase-5">
+                <div class="phase-header" onclick="togglePhase(5)">
+                    <h3>
+                        <span class="phase-icon">5</span>
+                        Phase 5: Polish & Advanced UI
+                    </h3>
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div class="phase-stats">
+                            <span><strong>0</strong>/60</span>
+                            <span>0%</span>
+                        </div>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                </div>
+                <div class="steps-container">
+                    <!-- Steps will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Gemini Flow Studio Progress Tracker | Last Updated: <span id="current-date"></span></p>
+            <p>Use the controls to filter steps and track your project progress.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Project data - all 200 steps across 5 phases
+        const projectData = {
+            phases: [
+                {
+                    id: 1,
+                    name: "Foundation",
+                    description: "Canvas, Node Rendering & Basic State Management",
+                    totalSteps: 30,
+                    completedSteps: 8,
+                    activeStep: 4,
+                    steps: [
+                        { id: 1, title: "Initialize project structure", status: "completed", desc: "Setup Vite + React + TypeScript" },
+                        { id: 2, title: "Implement EventEmitter system", status: "completed", desc: "Observer pattern for events" },
+                        { id: 3, title: "Define NodeInterface class", status: "completed", desc: "Inputs/Outputs definition" },
+                        { id: 4, title: "Define AbstractNode class", status: "active", desc: "Base logic for all nodes" },
+                        { id: 5, title: "Define Graph class", status: "pending", desc: "Container for nodes/connections" },
+                        { id: 6, title: "Setup useGraphStore with Zustand", status: "pending", desc: "Reactive state management" },
+                        { id: 7, title: "Create Canvas component", status: "pending", desc: "Infinite pan/zoom using transform" },
+                        { id: 8, title: "Implement Grid background pattern", status: "pending", desc: "CSS/SVG grid for canvas" },
+                        { id: 9, title: "Implement 'Pan' logic", status: "pending", desc: "Mouse drag to move canvas" },
+                        { id: 10, title: "Implement 'Zoom' logic", status: "pending", desc: "Wheel events for zooming" },
+                        { id: 11, title: "Create NodeView component", status: "pending", desc: "UI shell for a node" },
+                        { id: 12, title: "Create SocketView component", status: "pending", desc: "Visual input/output dots" },
+                        { id: 13, title: "Implement Node Dragging logic", status: "pending", desc: "Drag nodes around canvas" },
+                        { id: 14, title: "Implement Node Selection logic", status: "pending", desc: "Select nodes with click" },
+                        { id: 15, title: "Create Connection class", status: "pending", desc: "Data model for connections" },
+                        { id: 16, title: "Create ConnectionView component", status: "pending", desc: "SVG Bezier curves visualization" },
+                        { id: 17, title: "Implement 'Drag Connection' interactions", status: "pending", desc: "Temporary line when dragging" },
+                        { id: 18, title: "Implement 'Snap to Socket' logic", status: "pending", desc: "Connections snap to sockets" },
+                        { id: 19, title: "Implement Connection Validation", status: "pending", desc: "Prevent cycles, type checking" },
+                        { id: 20, title: "Add 'Delete Node' functionality", status: "pending", desc: "Remove nodes from graph" },
+                        { id: 21, title: "Add 'Delete Connection' functionality", status: "pending", desc: "Remove connections" },
+                        { id: 22, title: "Create NodeRegistry", status: "pending", desc: "Factory pattern for node creation" },
+                        { id: 23, title: "Implement Context Menu", status: "pending", desc: "Right-click to add nodes" },
+                        { id: 24, title: "Implement Sidebar/Toolbar", status: "pending", desc: "Alternative to context menu" },
+                        { id: 25, title: "Create InputNode", status: "pending", desc: "Standard input node" },
+                        { id: 26, title: "Create OutputNode", status: "pending", desc: "Standard output node" },
+                        { id: 27, title: "Create MathNode", status: "pending", desc: "Add/Subtract/Multiply/Divide" },
+                        { id: 28, title: "Create DebugNode", status: "pending", desc: "Console log node" },
+                        { id: 29, title: "Implement serialization save()", status: "pending", desc: "Graph to JSON" },
+                        { id: 30, title: "Implement deserialization load()", status: "pending", desc: "JSON to Graph" }
+                    ]
+                },
+                {
+                    id: 2,
+                    name: "The Engine",
+                    description: "Make data flow between nodes (Baklava/LiteGraph logic)",
+                    totalSteps: 30,
+                    completedSteps: 0,
+                    steps: [
+                        { id: 31, title: "Create Engine class", status: "pending", desc: "Main execution engine" },
+                        { id: 32, title: "Implement Topological Sorting", status: "pending", desc: "Kahn's algorithm for execution order" },
+                        { id: 33, title: "Implement calculate() method", status: "pending", desc: "Structure in AbstractNode" },
+                        { id: 34, title: "Create DependencyEngine", status: "pending", desc: "Calculate upstream first" },
+                        { id: 35, title: "Implement 'Trigger' mechanism", status: "pending", desc: "Run button functionality" },
+                        { id: 36, title: "Handle async execution", status: "pending", desc: "Promisify calculation" },
+                        { id: 37, title: "Visual feedback for execution", status: "pending", desc: "Running/Completed/Error states" },
+                        { id: 38, title: "Error handling propagation", status: "pending", desc: "Pass errors through graph" },
+                        { id: 39, title: "Implement InterfaceType system", status: "pending", desc: "String, Number, Boolean, Image" },
+                        { id: 40, title: "Add type conversion logic", status: "pending", desc: "Number -> String, etc." },
+                        { id: 41, title: "Visual coloring of sockets", status: "pending", desc: "Color based on type" },
+                        { id: 42, title: "Implement ForwardEngine", status: "pending", desc: "Event-driven flow (optional)" },
+                        { id: 43, title: "Add execution delay", status: "pending", desc: "Visual debugging feature" },
+                        { id: 44, title: "Create GraphInterface", status: "pending", desc: "Expose inputs/outputs for subgraphs" },
+                        { id: 45, title: "Implement 'Loop' detection", status: "pending", desc: "Prevent infinite loops" },
+                        { id: 46, title: "Create CommentNode", status: "pending", desc: "Visual grouping like LiteGraph" },
+                        { id: 47, title: "Implement Node resizing", status: "pending", desc: "Resizable nodes" },
+                        { id: 48, title: "Implement Z-index handling", status: "pending", desc: "Selected node on top" },
+                        { id: 49, title: "Add 'Minimap' component", status: "pending", desc: "Overview of graph" },
+                        { id: 50, title: "Add 'Undo/Redo' history stack", status: "pending", desc: "History management" },
+                        { id: 51, title: "Implement Copy/Paste nodes", status: "pending", desc: "Clipboard operations" },
+                        { id: 52, title: "Serialize Connections with IDs", status: "pending", desc: "Persistent connection IDs" },
+                        { id: 53, title: "Handle 'Orphan' connections", status: "pending", desc: "When interface changes" },
+                        { id: 54, title: "Add Node.onCreated lifecycle", status: "pending", desc: "Lifecycle hook" },
+                        { id: 55, title: "Add Node.onDestroy lifecycle", status: "pending", desc: "Lifecycle hook" },
+                        { id: 56, title: "Add Node.onConnect lifecycle", status: "pending", desc: "Lifecycle hook" },
+                        { id: 57, title: "Implement 'Reroute' nodes", status: "pending", desc: "Dots to organize wires" },
+                        { id: 58, title: "Multi-selection", status: "pending", desc: "Box select multiple nodes" },
+                        { id: 59, title: "Batch drag", status: "pending", desc: "Move multiple nodes" },
+                        { id: 60, title: "Batch delete", status: "pending", desc: "Delete multiple nodes" }
+                    ]
+                },
+                {
+                    id: 3,
+                    name: "Standard Library",
+                    description: "A rich set of tools (LiteGraph Inspired)",
+                    totalSteps: 40,
+                    completedSteps: 0,
+                    steps: [
+                        { id: 61, title: "TextNode", status: "pending", desc: "Editable string" },
+                        { id: 62, title: "NumberNode", status: "pending", desc: "Editable number with slider" },
+                        { id: 63, title: "BooleanNode", status: "pending", desc: "Checkbox input" },
+                        { id: 64, title: "ButtonNode", status: "pending", desc: "Trigger action" },
+                        { id: 65, title: "WatchNode", status: "pending", desc: "Display output" },
+                        { id: 66, title: "ImageNode", status: "pending", desc: "Display/Upload image" },
+                        { id: 67, title: "MathOperationNode", status: "pending", desc: "Advanced math functions" },
+                        { id: 68, title: "CompareNode", status: "pending", desc: ">, <, == comparisons" },
+                        { id: 69, title: "LogicNode", status: "pending", desc: "AND, OR, NOT operations" },
+                        { id: 70, title: "IfNode", status: "pending", desc: "Flow control" },
+                        { id: 71, title: "SwitchNode", status: "pending", desc: "Multi-path flow" },
+                        { id: 72, title: "StringOperationNode", status: "pending", desc: "Concat, Split, etc." },
+                        { id: 73, title: "RandomNode", status: "pending", desc: "Random number generator" },
+                        { id: 74, title: "CounterNode", status: "pending", desc: "Count events" },
+                        { id: 75, title: "TimerNode", status: "pending", desc: "Pulse generator" },
+                        { id: 76, title: "NetworkRequestNode", status: "pending", desc: "Fetch API wrapper" },
+                        { id: 77, title: "JsonParseNode", status: "pending", desc: "Parse JSON string" },
+                        { id: 78, title: "JsonStringifyNode", status: "pending", desc: "Stringify to JSON" },
+                        { id: 79, title: "ArrayCreateNode", status: "pending", desc: "Create arrays" },
+                        { id: 80, title: "ArrayGetNode", status: "pending", desc: "Get array elements" },
+                        { id: 81, title: "ObjectGetNode", status: "pending", desc: "Get object properties" },
+                        { id: 82, title: "ObjectSetNode", status: "pending", desc: "Set object properties" },
+                        { id: 83, title: "ColorNode", status: "pending", desc: "Color picker" },
+                        { id: 84, title: "NoteNode", status: "pending", desc: "Sticky notes" },
+                        { id: 85, title: "AudioSourceNode", status: "pending", desc: "Mic input" },
+                        { id: 86, title: "AudioOutputNode", status: "pending", desc: "Speaker output" },
+                        { id: 87, title: "OscillatorNode", status: "pending", desc: "WebAudio oscillator" },
+                        { id: 88, title: "GainNode", status: "pending", desc: "Volume control" },
+                        { id: 89, title: "DelayNode", status: "pending", desc: "Audio delay" },
+                        { id: 90, title: "AnalyzerNode", status: "pending", desc: "Audio visualizer" },
+                        { id: 91, title: "WebCamNode", status: "pending", desc: "Camera input" },
+                        { id: 92, title: "CanvasDrawNode", status: "pending", desc: "Drawing canvas" },
+                        { id: 93, title: "GamePadInputNode", status: "pending", desc: "Game controller input" },
+                        { id: 94, title: "KeyboardInputNode", status: "pending", desc: "Keyboard events" },
+                        { id: 95, title: "MouseInputNode", status: "pending", desc: "Mouse events" },
+                        { id: 96, title: "GLTextureNode", status: "pending", desc: "WebGL texture" },
+                        { id: 97, title: "GLShaderNode", status: "pending", desc: "WebGL shader" },
+                        { id: 98, title: "MidiInputNode", status: "pending", desc: "MIDI device input" },
+                        { id: 99, title: "FileDropNode", status: "pending", desc: "File drop zone" },
+                        { id: 100, title: "ConsoleLogNode", status: "pending", desc: "Console output" }
+                    ]
+                },
+                {
+                    id: 4,
+                    name: "Gemini AI Integration",
+                    description: "Deep AI capabilities",
+                    totalSteps: 40,
+                    completedSteps: 0,
+                    steps: [
+                        { id: 101, title: "Setup GeminiService", status: "pending", desc: "API Wrapper for Gemini" },
+                        { id: 102, title: "GeminiTextNode", status: "pending", desc: "Basic text prompt" },
+                        { id: 103, title: "GeminiChatNode", status: "pending", desc: "History context chat" },
+                        { id: 104, title: "GeminiVisionNode", status: "pending", desc: "Image analysis" },
+                        { id: 105, title: "GeminiEmbeddingsNode", status: "pending", desc: "Vector embeddings" },
+                        { id: 106, title: "SystemPromptNode", status: "pending", desc: "System prompt configuration" },
+                        { id: 107, title: "PromptBuilderNode", status: "pending", desc: "Template string builder" },
+                        { id: 108, title: "Streaming response support", status: "pending", desc: "Real-time streaming" },
+                        { id: 109, title: "Token count estimation", status: "pending", desc: "Estimate token usage" },
+                        { id: 110, title: "Model selector widget", status: "pending", desc: "Select Gemini model" },
+                        { id: 111, title: "Temperature/Safety sliders", status: "pending", desc: "AI parameter controls" },
+                        { id: 112, title: "JSON Mode enforcer", status: "pending", desc: "Force JSON output" },
+                        { id: 113, title: "Function Calling Node", status: "pending", desc: "Tool/function calling" },
+                        { id: 114, title: "RAG Node", status: "pending", desc: "Retrieval Augmented Generation" },
+                        { id: 115, title: "Vector Store Node", status: "pending", desc: "Local memory storage" },
+                        { id: 116, title: "Audio-to-Text Node", status: "pending", desc: "Whisper/Gemini audio" },
+                        { id: 117, title: "Text-to-Speech Node", status: "pending", desc: "Speech synthesis" },
+                        { id: 118, title: "Image Generation Node", status: "pending", desc: "Imagen integration" },
+                        { id: 119, title: "CodeExecutionNode", status: "pending", desc: "AI writes JS code" },
+                        { id: 120, title: "UnsafeRunNode", status: "pending", desc: "Execute AI code sandbox" },
+                        { id: 121, title: "Advanced AI Workflow 1", status: "pending", desc: "Template workflow" },
+                        { id: 122, title: "Advanced AI Workflow 2", status: "pending", desc: "Template workflow" },
+                        { id: 123, title: "Advanced AI Workflow 3", status: "pending", desc: "Template workflow" },
+                        { id: 124, title: "Advanced AI Workflow 4", status: "pending", desc: "Template workflow" },
+                        { id: 125, title: "Advanced AI Workflow 5", status: "pending", desc: "Template workflow" },
+                        { id: 126, title: "Advanced AI Workflow 6", status: "pending", desc: "Template workflow" },
+                        { id: 127, title: "Advanced AI Workflow 7", status: "pending", desc: "Template workflow" },
+                        { id: 128, title: "Advanced AI Workflow 8", status: "pending", desc: "Template workflow" },
+                        { id: 129, title: "Advanced AI Workflow 9", status: "pending", desc: "Template workflow" },
+                        { id: 130, title: "Advanced AI Workflow 10", status: "pending", desc: "Template workflow" },
+                        { id: 131, title: "Advanced AI Workflow 11", status: "pending", desc: "Template workflow" },
+                        { id: 132, title: "Advanced AI Workflow 12", status: "pending", desc: "Template workflow" },
+                        { id: 133, title: "Advanced AI Workflow 13", status: "pending", desc: "Template workflow" },
+                        { id: 134, title: "Advanced AI Workflow 14", status: "pending", desc: "Template workflow" },
+                        { id: 135, title: "Advanced AI Workflow 15", status: "pending", desc: "Template workflow" },
+                        { id: 136, title: "Advanced AI Workflow 16", status: "pending", desc: "Template workflow" },
+                        { id: 137, title: "Advanced AI Workflow 17", status: "pending", desc: "Template workflow" },
+                        { id: 138, title: "Advanced AI Workflow 18", status: "pending", desc: "Template workflow" },
+                        { id: 139, title: "Advanced AI Workflow 19", status: "pending", desc: "Template workflow" },
+                        { id: 140, title: "Advanced AI Workflow 20", status: "pending", desc: "Template workflow" }
+                    ]
+                },
+                {
+                    id: 5,
+                    name: "Polish & Advanced UI",
+                    description: "Themes, shortcuts, export, documentation, deployment",
+                    totalSteps: 60,
+                    completedSteps: 0,
+                    steps: [
+                        { id: 141, title: "Dark/Light theme toggle", status: "pending", desc: "Theme switching" },
+                        { id: 142, title: "Custom CSS per node type", status: "pending", desc: "Node styling" },
+                        { id: 143, title: "Collapsible nodes", status: "pending", desc: "Expand/collapse nodes" },
+                        { id: 144, title: "Search box for nodes", status: "pending", desc: "Node search functionality" },
+                        { id: 145, title: "Keyboard shortcuts configuration", status: "pending", desc: "Customizable shortcuts" },
+                        { id: 146, title: "Touch support", status: "pending", desc: "Mobile/touch compatibility" },
+                        { id: 147, title: "Auto-layout graph", status: "pending", desc: "Dagre/Elk layout algorithms" },
+                        { id: 148, title: "Export to Image", status: "pending", desc: "PNG/SVG export" },
+                        { id: 149, title: "LocalStorage persistence", status: "pending", desc: "Auto-save to browser" },
+                        { id: 150, title: "Project management", status: "pending", desc: "Load/Save project files" },
+                        { id: 151, title: "Testing setup", status: "pending", desc: "Unit test configuration" },
+                        { id: 152, title: "Performance optimization", status: "pending", desc: "Optimize rendering" },
+                        { id: 153, title: "Documentation website", status: "pending", desc: "Project documentation" },
+                        { id: 154, title: "Deployment configuration", status: "pending", desc: "Production deployment" },
+                        { id: 155, title: "User analytics", status: "pending", desc: "Usage tracking" },
+                        { id: 156, title: "Error reporting", status: "pending", desc: "Error tracking system" },
+                        { id: 157, title: "Accessibility audit", status: "pending", desc: "WCAG compliance" },
+                        { id: 158, title: "Internationalization", status: "pending", desc: "Multi-language support" },
+                        { id: 159, title: "Plugin system", status: "pending", desc: "Extensible plugin architecture" },
+                        { id: 160, title: "Marketplace integration", status: "pending", desc: "Node marketplace" },
+                        { id: 161, title: "Cloud sync", status: "pending", desc: "Sync projects to cloud" },
+                        { id: 162, title: "Collaboration features", status: "pending", desc: "Real-time collaboration" },
+                        { id: 163, title: "Version control integration", status: "pending", desc: "Git integration" },
+                        { id: 164, title: "AI assistant", status: "pending", desc: "In-app AI helper" },
+                        { id: 165, title: "Tutorial system", status: "pending", desc: "Interactive tutorials" },
+                        { id: 166, title: "Example projects", status: "pending", desc: "Pre-built examples" },
+                        { id: 167, title: "Community features", status: "pending", desc: "User community" },
+                        { id: 168, title: "Advanced theming", status: "pending", desc: "Custom theme creation" },
+                        { id: 169, title: "Node packaging", status: "pending", desc: "Package nodes for sharing" },
+                        { id: 170, title: "Advanced debugging tools", status: "pending", desc: "Debugging utilities" },
+                        { id: 171, title: "Performance profiling", status: "pending", desc: "Performance monitoring" },
+                        { id: 172, title: "Security audit", status: "pending", desc: "Security review" },
+                        { id: 173, title: "API documentation", status: "pending", desc: "API reference" },
+                        { id: 174, title: "Video tutorials", status: "pending", desc: "Tutorial videos" },
+                        { id: 175, title: "User feedback system", status: "pending", desc: "Collect user feedback" },
+                        { id: 176, title: "Roadmap integration", status: "pending", desc: "Feature roadmap" },
+                        { id: 177, title: "Premium features", status: "pending", desc: "Paid features" },
+                        { id: 178, title: "Subscription system", status: "pending", desc: "Payment integration" },
+                        { id: 179, title: "Enterprise features", status: "pending", desc: "Business features" },
+                        { id: 180, title: "Self-hosting guide", status: "pending", desc: "Self-hosting instructions" },
+                        { id: 181, title: "API server", status: "pending", desc: "Backend API" },
+                        { id: 182, title: "Database integration", status: "pending", desc: "Database support" },
+                        { id: 183, title: "Authentication system", status: "pending", desc: "User authentication" },
+                        { id: 184, title: "Admin dashboard", status: "pending", desc: "Administration panel" },
+                        { id: 185, title: "Monitoring system", status: "pending", desc: "System monitoring" },
+                        { id: 186, title: "Backup system", status: "pending", desc: "Data backup" },
+                        { id: 187, title: "Migration tools", status: "pending", desc: "Data migration" },
+                        { id: 188, title: "Export/Import system", status: "pending", desc: "Data transfer" },
+                        { id: 189, title: "Compliance features", status: "pending", desc: "Regulatory compliance" },
+                        { id: 190, title: "Audit logging", status: "pending", desc: "Activity logging" },
+                        { id: 191, title: "Advanced security", status: "pending", desc: "Enhanced security" },
+                        { id: 192, title: "Scalability testing", status: "pending", desc: "Load testing" },
+                        { id: 193, title: "Disaster recovery", status: "pending", desc: "Recovery procedures" },
+                        { id: 194, title: "Documentation translation", status: "pending", desc: "Multi-language docs" },
+                        { id: 195, title: "Community moderation", status: "pending", desc: "Content moderation" },
+                        { id: 196, title: "Legal compliance", status: "pending", desc: "Legal requirements" },
+                        { id: 197, title: "Branding guidelines", status: "pending", desc: "Brand consistency" },
+                        { id: 198, title: "Marketing website", status: "pending", desc: "Marketing site" },
+                        { id: 199, title: "Press kit", status: "pending", desc: "Media resources" },
+                        { id: 200, title: "Launch preparation", status: "pending", desc: "Final launch steps" }
+                    ]
+                }
+            ]
+        };
+
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Render all phases
+            renderAllPhases();
+            
+            // Update overall progress
+            updateOverallProgress();
+        });
+        
+        function renderAllPhases() {
+            projectData.phases.forEach(phase => {
+                renderPhaseSteps(phase.id);
+            });
+        }
+        
+        function renderPhaseSteps(phaseId) {
+            const phase = projectData.phases.find(p => p.id === phaseId);
+            const container = document.querySelector(`.phase-${phaseId} .steps-container`);
+            
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            phase.steps.forEach(step => {
+                const stepCard = document.createElement('div');
+                stepCard.className = `step-card ${step.status}`;
+                stepCard.innerHTML = `
+                    <div class="step-header">
+                        <span class="step-id">Step ${step.id}</span>
+                        <span class="step-status status-${step.status}">${step.status.charAt(0).toUpperCase() + step.status.slice(1)}</span>
+                    </div>
+                    <h4 class="step-title">${step.title}</h4>
+                    <p class="step-desc">${step.desc}</p>
+                `;
+                
+                container.appendChild(stepCard);
+            });
+        }
+        
+        function togglePhase(phaseId) {
+            const phaseCard = document.querySelector(`.phase-${phaseId}`);
+            phaseCard.classList.toggle('expanded');
+        }
+        
+        function filterSteps(status) {
+            // Close all phases first
+            document.querySelectorAll('.phase-card').forEach(card => {
+                card.classList.remove('expanded');
+            });
+            
+            // Show only phases with steps of the selected status
+            projectData.phases.forEach(phase => {
+                const hasStatusSteps = phase.steps.some(step => 
+                    status === 'all' || step.status === status
+                );
+                
+                if (hasStatusSteps) {
+                    const phaseCard = document.querySelector(`.phase-${phase.id}`);
+                    phaseCard.classList.add('expanded');
+                    
+                    // Filter steps within the phase
+                    const container = document.querySelector(`.phase-${phase.id} .steps-container`);
+                    container.innerHTML = '';
+                    
+                    const filteredSteps = status === 'all' 
+                        ? phase.steps 
+                        : phase.steps.filter(step => step.status === status);
+                    
+                    filteredSteps.forEach(step => {
+                        const stepCard = document.createElement('div');
+                        stepCard.className = `step-card ${step.status}`;
+                        stepCard.innerHTML = `
+                            <div class="step-header">
+                                <span class="step-id">Step ${step.id}</span>
+                                <span class="step-status status-${step.status}">${step.status.charAt(0).toUpperCase() + step.status.slice(1)}</span>
+                            </div>
+                            <h4 class="step-title">${step.title}</h4>
+                            <p class="step-desc">${step.desc}</p>
+                        `;
+                        
+                        container.appendChild(stepCard);
+                    });
+                }
+            });
+            
+            // Show message if no steps found
+            if (status !== 'all') {
+                const totalFiltered = projectData.phases.reduce((total, phase) => {
+                    return total + phase.steps.filter(step => step.status === status).length;
+                }, 0);
+                
+                if (totalFiltered === 0) {
+                    alert(`No ${status} steps found.`);
+                }
+            }
+        }
+        
+        function updateOverallProgress() {
+            let totalSteps = 0;
+            let completedSteps = 0;
+            let activeSteps = 0;
+            
+            projectData.phases.forEach(phase => {
+                totalSteps += phase.steps.length;
+                phase.steps.forEach(step => {
+                    if (step.status === 'completed') completedSteps++;
+                    if (step.status === 'active') activeSteps++;
+                });
+            });
+            
+            const progressPercent = (completedSteps / totalSteps) * 100;
+            
+            // Update UI
+            document.getElementById('completed-count').textContent = completedSteps;
+            document.getElementById('active-count').textContent = activeSteps;
+            document.getElementById('pending-count').textContent = totalSteps - completedSteps - activeSteps;
+            document.getElementById('overall-progress').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').textContent = `${progressPercent.toFixed(1)}% Complete`;
+            
+            // Update current active task
+            const activeTask = projectData.phases.reduce((task, phase) => {
+                const activeStep = phase.steps.find(step => step.status === 'active');
+                return activeStep ? `Step ${activeStep.id}: ${activeStep.title}` : task;
+            }, 'No active tasks');
+            
+            document.getElementById('current-task').textContent = activeTask;
+        }
+        
+        function exportProgress() {
+            const dataStr = JSON.stringify(projectData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `gemini-flow-progress-${new Date().toISOString().slice(0, 10)}.json`;
+            link.click();
+            
+            alert('Progress exported successfully!');
+        }
+    </script>
+</body>
+</html>
