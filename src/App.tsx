@@ -1,13 +1,18 @@
 /* File: src/App.tsx */
-import React, { useEffect } from 'react';
+import { useEffect, useRef } from 'react';  // Add useRef
 import { ConsolePanel } from './ui/console/ConsolePanel';
 import { useGraphStore } from './store/graphStore';
 
 export default function App() {
   const addLog = useGraphStore(state => state.addLog);
+  const hasLogged = useRef(false);  // Track if we've already logged
 
   // Simulate startup logs
   useEffect(() => {
+
+    // Prevent duplicate logs in StrictMode
+    if (hasLogged.current) return;
+    hasLogged.current = true;
     addLog('info', 'Gemini Flow Studio initializing...');
     addLog('info', 'Core subsystems loaded.');
     setTimeout(() => addLog('warn', 'Standard Node Library: Loading...'), 500);

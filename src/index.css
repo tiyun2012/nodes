@@ -106,3 +106,58 @@ html, body, #root {
   font-size: 0.75rem; 
   white-space: nowrap;
 }
+
+
+/* Console Enhancements */
+.console-minimized {
+  transition: all 0.2s ease;
+}
+
+.console-minimized:hover {
+  background-color: var(--surface-highlight) !important;
+}
+
+.log-badge {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.console-tab {
+  transition: all 0.2s ease;
+}
+
+.console-tab:hover:not(.active) {
+  background-color: rgba(59, 130, 246, 0.1) !important;
+  color: var(--primary) !important;
+}
+
+.console-resize-handle:hover {
+  background-color: rgba(59, 130, 246, 0.2) !important;
+}
+
+/* Scrollbar styling */
+.console-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.console-body::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+.console-body::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.console-body::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* Log entry hover effect */
+.log-entry:hover {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
